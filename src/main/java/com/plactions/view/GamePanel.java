@@ -288,6 +288,7 @@ public class GamePanel extends JPanel {
         if (nextX >= 0 && nextX < COLS && nextY >= 0 && nextY < ROWS) {
             if (!grid[nextY][nextX].isSolid()) {
                 player.move(dx, dy);
+                soundAdapter.playStep();
                 checkTileInteractions();
             }
         }
@@ -487,7 +488,7 @@ public class GamePanel extends JPanel {
 
         g.setColor(Color.WHITE);
         g.setFont(new Font("Monospaced", Font.BOLD, 14));
-        g.drawString("Level " + selectedLevelSlot + " | " + levelManager.getStatusMessage() + " | ESC: Levels", 15, ROWS * TILE_SIZE + 22);
+        g.drawString("Level " + selectedLevelSlot + " | Arrows: Move | SPACE: Act | Z: Undo | R: Reset | ESC: Levels", 15, ROWS * TILE_SIZE + 22);
 
         StringBuilder queueText = new StringBuilder("Action Queue: ");
         for (ActionCommand cmd : actionQueue.getRemainingCommands()) {
