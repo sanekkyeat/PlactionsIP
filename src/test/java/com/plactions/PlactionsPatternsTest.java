@@ -59,9 +59,7 @@ class PlactionsPatternsTest {
         group.add(laser);
 
         assertEquals(2, group.getChildren().size());
-        for (int i = 0; i < 90; i++) {
-            group.update();
-        }
+        new ToggleLaserCommand(group).execute(new Player(0, 0));
         assertFalse(laser.isDeadly());
     }
 

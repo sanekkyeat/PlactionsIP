@@ -20,17 +20,14 @@ public class GamePanel extends JPanel {
     private static final int ROWS = 10;
     private static final int COLS = 16;
 
-    // Состояния экранов игры (State Pattern на уровне UI)
     private enum GameScreen {
         MENU, LEVEL_SELECT, PLAYING
     }
 
     private GameScreen currentScreen = GameScreen.MENU;
 
-    // Состояние главного меню
     private int menuIndex = 0; // 0 = Start, 1 = Sound, 2 = Music
 
-    // Состояние экрана выбора уровней (сетка 6x4 = 24 уровня)
     private static final int TOTAL_SLOTS = 24;
     private int selectedLevelSlot = 1; // 1..24
     private int unlockedLevels = 3;    // Сколько уровней открыто по умолчанию (1..3 пройдены/открыты, 4 текущий)
@@ -47,14 +44,13 @@ public class GamePanel extends JPanel {
     private record LevelData(String[] map, List<ActionCommand> commands) {}
 
     private final List<LevelData> levels = List.of(
-            // УРОВЕНЬ 1: Базовые прыжки и рывки через шипы
             new LevelData(
                     new String[]{
                             "WWWWWWWWWWWWWWWW",
                             "WAAAAAAAAAAAAAAW",
-                            "WAAAAAAAAAAAAEAW",
-                            "WAAAAAAAAAAWWWWW",
                             "WAAAAAAAAAAAAAAW",
+                            "WAAAAAAAAAAAAEAW",
+                            "WAAAAAAAAAAAWWWW",
                             "WAAAAAASSAAAAAAW",
                             "WPAAAAWWWWAAAAAW",
                             "WWWWWWWWWWWWWWWW",
@@ -63,7 +59,6 @@ public class GamePanel extends JPanel {
                     },
                     List.of(new JumpCommand(), new DashCommand(1), new JumpCommand(), new DashCommand(1))
             ),
-            // УРОВЕНЬ 2: Переключающийся лазер (State ON/OFF)
             new LevelData(
                     new String[]{
                             "WWWWWWWWWWWWWWWW",
@@ -79,15 +74,14 @@ public class GamePanel extends JPanel {
                     },
                     List.of(new JumpCommand(), new DashCommand(1), new JumpCommand(), new DashCommand(1))
             ),
-            // УРОВЕНЬ 3: Зигзаг со сменой направления (Dash Right -> Dash Left)
             new LevelData(
                     new String[]{
                             "WWWWWWWWWWWWWWWW",
+                            "WAAAAAAAAAAAAAAW",
                             "WAEAAAAAAAAAAAAW",
                             "WWWWWAAAAAAAAAAW",
                             "WAAAAAAAAAAAAAAW",
                             "WAAAAAAAWWWWWWWW",
-                            "WAAAAAAAAAAAAAAW",
                             "WPAAASSAAAAAAAAW",
                             "WWWWWWWWWWWWWWWW",
                             "WWWWWWWWWWWWWWWW",
@@ -99,14 +93,13 @@ public class GamePanel extends JPanel {
                             new JumpCommand(), new DashCommand(-1)
                     )
             ),
-            // УРОВЕНЬ 4: Двойной лазерный коридор
             new LevelData(
                     new String[]{
                             "WWWWWWWWWWWWWWWW",
                             "WAAALAAAAAALAAAW",
+                            "WAAALAAAAAALAAAW",
                             "WAAALAAAAAALAEAW",
-                            "WAAALAAAAAALWWWW",
-                            "WAAALAAAAAAAAAAW",
+                            "WAAALAAAAAAAWWWW",
                             "WPAALAAASSAAAAAW",
                             "WWWWWWWWWWWWWWWW",
                             "WWWWWWWWWWWWWWWW",
@@ -170,14 +163,24 @@ public class GamePanel extends JPanel {
     private List<ActionCommand> createCommandsForLevel(int levelNumber) {
         int index = (levelNumber - 1) % levels.size();
         return switch (index) {
-            case 0, 1, 3 -> List.of(
+            case 0 -> List.of(
                     new JumpCommand(), new DashCommand(1),
                     new JumpCommand(), new DashCommand(1)
+            );
+            case 1 -> List.of(
+                    new ToggleLaserCommand(levelComposite), // 1. Выключаем лазер
+                    new JumpCommand(), new DashCommand(1),  // 2. Перепрыгиваем колючки
+                    new JumpCommand(), new DashCommand(1)   // 3. Запрыгиваем в портал
             );
             case 2 -> List.of(
                     new JumpCommand(), new DashCommand(1),
                     new JumpCommand(), new DashCommand(-1),
                     new JumpCommand(), new DashCommand(-1)
+            );
+            case 3 -> List.of(
+                    new ToggleLaserCommand(levelComposite), // Выключаем двойной лазер
+                    new JumpCommand(), new DashCommand(1),
+                    new JumpCommand(), new DashCommand(1)
             );
             default -> List.of(new JumpCommand(), new DashCommand(1));
         };
@@ -191,7 +194,6 @@ public class GamePanel extends JPanel {
         }
     }
 
-    // --- УПРАВЛЕНИЕ В ГЛАВНОМ МЕНЮ ---
     private void handleMenuInput(int keyCode) {
         if (keyCode == KeyEvent.VK_UP) {
             menuIndex = (menuIndex + 2) % 3;
@@ -213,7 +215,6 @@ public class GamePanel extends JPanel {
         }
     }
 
-    // --- УПРАВЛЕНИЕ НА ЭКРАНЕ ВЫБОРА УРОВНЯ ---
     private void handleLevelSelectInput(int keyCode) {
         int maxSelectable = Math.min(6, unlockedLevels + 1); // 1..6 доступные уровни в демо
 
@@ -234,7 +235,6 @@ public class GamePanel extends JPanel {
         }
     }
 
-    // --- УПРАВЛЕНИЕ В ИГРЕ ---
     private void handlePlayingInput(int keyCode) {
         if (keyCode == KeyEvent.VK_ESCAPE) {
             currentScreen = GameScreen.LEVEL_SELECT;
@@ -341,17 +341,14 @@ public class GamePanel extends JPanel {
         }
     }
 
-    // --- ОТРИСОВКА ГЛАВНОГО МЕНЮ (КАК НА СКРИНШОТЕ ОРИГИНАЛА) ---
     private void renderMenu(Graphics2D g) {
         int w = getWidth();
         int h = getHeight();
 
-        // Зелёная рамка по периметру
         g.setColor(new Color(0, 220, 0));
         g.setStroke(new BasicStroke(3));
         g.drawRect(2, 2, w - 5, h - 5);
 
-        // Красный контурный логотип "Plactions"
         Font titleFont = new Font("SansSerif", Font.BOLD, 110);
         FontRenderContext frc = g.getFontRenderContext();
         Shape titleOutline = titleFont.createGlyphVector(frc, "Plactions").getOutline();
@@ -399,18 +396,15 @@ public class GamePanel extends JPanel {
             g.drawString(items[i], startX, y);
         }
 
-        // Подсказка управления внизу
         g.setColor(Color.GRAY);
         g.setFont(new Font("Monospaced", Font.PLAIN, 14));
         g.drawString("UP/DOWN: Select  |  LEFT/RIGHT: Volume  |  ENTER/SPACE: Confirm", 110, h - 20);
     }
 
-    // --- ОТРИСОВКА ВЫБОРА УРОВНЕЙ (СЕТКА 6x4 КАК НА СКРИНШОТЕ) ---
     private void renderLevelSelect(Graphics2D g) {
         int w = getWidth();
         int h = getHeight();
 
-        // Зелёная рамка по периметру
         g.setColor(new Color(0, 220, 0));
         g.setStroke(new BasicStroke(3));
         g.drawRect(2, 2, w - 5, h - 5);
@@ -435,17 +429,14 @@ public class GamePanel extends JPanel {
             int y = offsetY + r * (boxSize + gap);
 
             if (levelNum <= completedLevels || levelNum <= 3 && levelNum < selectedLevelSlot) {
-                // Зелёный пройденный уровень
                 g.setColor(new Color(55, 205, 50));
                 g.fillRoundRect(x, y, boxSize, boxSize, 16, 16);
                 drawCenteredNumber(g, String.valueOf(levelNum), x, y, boxSize);
             } else if (levelNum <= 6 && levelNum <= unlockedLevels + 1) {
-                // Жёлтый открытый уровень
                 g.setColor(new Color(235, 235, 20));
                 g.fillRoundRect(x, y, boxSize, boxSize, 16, 16);
                 drawCenteredNumber(g, String.valueOf(levelNum), x, y, boxSize);
             } else {
-                // Красный закрытый уровень с чёрным крестиком X
                 g.setColor(new Color(220, 30, 25));
                 g.fillRoundRect(x, y, boxSize, boxSize, 16, 16);
                 g.setColor(Color.BLACK);
@@ -455,7 +446,6 @@ public class GamePanel extends JPanel {
                 g.drawLine(x + boxSize - pad, y + pad, x + pad, y + boxSize - pad);
             }
 
-            // Пунктирная чёрная рамка вокруг выбранного уровня (как на 4-ке на фото)
             if (levelNum == selectedLevelSlot) {
                 g.setColor(Color.BLACK);
                 float[] dash = {12f, 10f};
@@ -477,7 +467,6 @@ public class GamePanel extends JPanel {
         g.drawString(text, tx, ty);
     }
 
-    // --- ОТРИСОВКА ИГРОВОГО ПРОЦЕССА ---
     private void renderPlaying(Graphics2D g) {
         levelComposite.render(g, TILE_SIZE);
         player.render(g, TILE_SIZE);
