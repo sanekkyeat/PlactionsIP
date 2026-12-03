@@ -30,7 +30,7 @@ public class GamePanel extends JPanel {
 
     private static final int TOTAL_SLOTS = 24;
     private int selectedLevelSlot = 1; // 1..24
-    private int unlockedLevels = 3;    // Сколько уровней открыто по умолчанию (1..3 пройдены/открыты, 4 текущий)
+    private int unlockedLevels = 4;    // Сколько уровней открыто по умолчанию (1..3 пройдены/открыты, 4 текущий)
     private int completedLevels = 0;   // Сколько пройдено в текущей сессии
 
     private TileGroup levelComposite;
@@ -107,6 +107,21 @@ public class GamePanel extends JPanel {
                             "WWWWWWWWWWWWWWWW"
                     },
                     List.of(new JumpCommand(), new DashCommand(1), new JumpCommand(), new DashCommand(1))
+            ),
+            new LevelData(
+                    new String[]{
+                            "WWWWWWWWWWWWWWWW",
+                            "WAAAAAAAAAAAAAAW",
+                            "WPAAAAAAAAAAAAAW",
+                            "WWWWAAWWWWAAWAAW",
+                            "WAAWSSWAAWSSWAAW",
+                            "WAAAWWAAAAWWAAAW",
+                            "WAAAAAAAAAAAAAAW",
+                            "WAEAAAAAAAAAAAAW",
+                            "WWWWWWWSSWWWWWWW",
+                            "WWWWWWWWWWWWWWWW"
+                    },
+                    List.of(new DashCommand(1), new DashCommand(1), new DashCommand(1))
             )
     );
 
@@ -122,7 +137,6 @@ public class GamePanel extends JPanel {
             }
         });
 
-        // Плавный игровой цикл 60 FPS
         Timer timer = new Timer(16, e -> {
             updateGame();
             repaint();
@@ -164,23 +178,25 @@ public class GamePanel extends JPanel {
         int index = (levelNumber - 1) % levels.size();
         return switch (index) {
             case 0 -> List.of(
-                    new JumpCommand(), new DashCommand(1),
+                    new JumpCommand(), new JumpCommand(),
                     new JumpCommand(), new DashCommand(1)
             );
             case 1 -> List.of(
-                    new ToggleLaserCommand(levelComposite), // 1. Выключаем лазер
-                    new JumpCommand(), new DashCommand(1),  // 2. Перепрыгиваем колючки
-                    new JumpCommand(), new DashCommand(1)   // 3. Запрыгиваем в портал
+                    new ToggleLaserCommand(levelComposite),
+                    new JumpCommand(), new JumpCommand()
             );
             case 2 -> List.of(
                     new JumpCommand(), new DashCommand(1),
-                    new JumpCommand(), new DashCommand(-1),
                     new JumpCommand(), new DashCommand(-1)
             );
             case 3 -> List.of(
-                    new ToggleLaserCommand(levelComposite), // Выключаем двойной лазер
-                    new JumpCommand(), new DashCommand(1),
-                    new JumpCommand(), new DashCommand(1)
+                    new ToggleLaserCommand(levelComposite),
+                    new JumpCommand(), new JumpCommand(), new DashCommand(1)
+            );
+            case 4 -> List.of(
+                    new DashCommand(1),
+                    new DashCommand(1),
+                    new DashCommand(-1)
             );
             default -> List.of(new JumpCommand(), new DashCommand(1));
         };
@@ -216,7 +232,7 @@ public class GamePanel extends JPanel {
     }
 
     private void handleLevelSelectInput(int keyCode) {
-        int maxSelectable = Math.min(6, unlockedLevels + 1); // 1..6 доступные уровни в демо
+        int maxSelectable = Math.min(levels.size(), unlockedLevels + 1);
 
         if (keyCode == KeyEvent.VK_ESCAPE) {
             currentScreen = GameScreen.MENU;
@@ -253,7 +269,7 @@ public class GamePanel extends JPanel {
         } else if (keyCode == KeyEvent.VK_SPACE) {
             if (actionQueue.executeNext(player)) {
                 soundAdapter.playAction();
-                gravityCounter = -18;
+                gravityCounter = -10;
                 clampPlayerPosition();
                 checkTileInteractions();
             } else {
@@ -295,7 +311,7 @@ public class GamePanel extends JPanel {
         if (player.getState() == Player.PlayerState.DEAD) return;
 
         gravityCounter++;
-        if (gravityCounter >= 14) {
+        if (gravityCounter >= 5) {
             gravityCounter = 0;
             int belowY = player.getY() + 1;
             if (belowY < ROWS && !grid[belowY][player.getX()].isSolid()) {
@@ -310,8 +326,8 @@ public class GamePanel extends JPanel {
 
         if (levelManager.isNextLevelNeeded()) {
             completedLevels = Math.max(completedLevels, selectedLevelSlot);
-            unlockedLevels = Math.min(6, Math.max(unlockedLevels, selectedLevelSlot + 1));
-            selectedLevelSlot = Math.min(6, selectedLevelSlot + 1);
+            unlockedLevels = Math.min(levels.size(), Math.max(unlockedLevels, selectedLevelSlot + 1));
+            selectedLevelSlot = Math.min(levels.size(), selectedLevelSlot + 1);
             loadLevel(selectedLevelSlot);
         }
     }
@@ -366,7 +382,6 @@ public class GamePanel extends JPanel {
         g.setStroke(new BasicStroke(4f));
         g.draw(centeredTitle);
 
-        // Пункты меню
         Font menuFont = new Font("Monospaced", Font.BOLD, 34);
         g.setFont(menuFont);
 
@@ -383,7 +398,6 @@ public class GamePanel extends JPanel {
         for (int i = 0; i < items.length; i++) {
             int y = startY + i * lineHeight;
             if (i == menuIndex) {
-                // Зелёная стрелка как в оригинале
                 g.setColor(new Color(50, 210, 50));
                 int ax = startX - 55;
                 int ay = y - 14;
@@ -432,7 +446,7 @@ public class GamePanel extends JPanel {
                 g.setColor(new Color(55, 205, 50));
                 g.fillRoundRect(x, y, boxSize, boxSize, 16, 16);
                 drawCenteredNumber(g, String.valueOf(levelNum), x, y, boxSize);
-            } else if (levelNum <= 6 && levelNum <= unlockedLevels + 1) {
+            } else if (levelNum <= levels.size() && levelNum <= unlockedLevels + 1) {
                 g.setColor(new Color(235, 235, 20));
                 g.fillRoundRect(x, y, boxSize, boxSize, 16, 16);
                 drawCenteredNumber(g, String.valueOf(levelNum), x, y, boxSize);

@@ -41,9 +41,15 @@ public class Player {
     }
 
     public void updateSmoothPosition() {
-        // Плавная интерполяция (Lerp) для 60 FPS
-        renderX += (x - renderX) * 0.35;
-        renderY += (y - renderY) * 0.35;
+        // Плавная, но отзывчивая интерполяция по X и непрерывное падение по Y
+        renderX += (x - renderX) * 0.42;
+        if (y > renderY) {
+            // При падении вниз двигаемся с постоянной плавной скоростью без ступенек
+            renderY = Math.min(y, renderY + 0.24);
+        } else {
+            // При прыжке вверх — быстрый плавный взлёт
+            renderY += (y - renderY) * 0.45;
+        }
     }
 
     public int getX() { return x; }
@@ -63,7 +69,6 @@ public class Player {
 
         g.fillRoundRect(px, py, size, size, 10, 10);
 
-        // Глаза персонажа как в Plactions
         if (state != PlayerState.DEAD) {
             g.setColor(Color.BLACK);
             int eyeW = Math.max(4, size / 6);
