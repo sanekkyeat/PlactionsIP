@@ -1,6 +1,6 @@
 # Plactions — Proiect Ingineria Programelor
 
-Implementare în **Java (Swing)** a jocului 2D puzzle-platformer **Plactions**, dezvoltată în cadrul disciplinei **Ingineria Programelor** (*Universitatea „Dunărea de Jos” din Galați*)[cite: 21].
+Implementare în **Java (Swing)** a jocului 2D puzzle-platformer **Plactions**, dezvoltată în cadrul disciplinei **Ingineria Programelor** (*Universitatea „Dunărea de Jos” din Galați*).
 
 ---
 
