@@ -14,6 +14,5 @@ public class AirTile extends Tile {
 
     @Override
     public void render(Graphics2D g, int tileSize) {
-        // Пустота не перекрывает фон
     }
 }

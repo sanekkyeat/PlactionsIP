@@ -41,13 +41,10 @@ public class Player {
     }
 
     public void updateSmoothPosition() {
-        // Плавная, но отзывчивая интерполяция по X и непрерывное падение по Y
         renderX += (x - renderX) * 0.42;
         if (y > renderY) {
-            // При падении вниз двигаемся с постоянной плавной скоростью без ступенек
             renderY = Math.min(y, renderY + 0.24);
         } else {
-            // При прыжке вверх — быстрый плавный взлёт
             renderY += (y - renderY) * 0.45;
         }
     }

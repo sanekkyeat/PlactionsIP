@@ -9,7 +9,7 @@ public class LevelFactory {
             case 'S' -> new SpikeTile(x, y);
             case 'E' -> new ExitTile(x, y);
             case 'L' -> new LaserTile(x, y);
-            case 'A', 'P' -> new AirTile(x, y); // На стартовой позиции игрока под ним воздух
+            case 'A', 'P' -> new AirTile(x, y);
             default -> throw new IllegalArgumentException("Unknown tile symbol: " + symbol);
         };
     }

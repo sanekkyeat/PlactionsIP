@@ -33,7 +33,6 @@ public class ActionQueue {
         }
         ActionCommand last = executedHistory.pop();
         last.undo(player);
-        // Возвращаем команду обратно в начало очереди
         LinkedList<ActionCommand> temp = new LinkedList<>(availableActions);
         temp.addFirst(last);
         availableActions.clear();
