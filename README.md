@@ -22,7 +22,7 @@ Arhitectura aplicației respectă separarea responsabilităților prin utilizare
 
 ### 3. Șabloane Comportamentale (Behavioral)
 * **Command (`ActionCommand`, `JumpCommand`, `DashCommand`, `ToggleLaserCommand`, `ActionQueue`):** Încapsulează acțiunile jucătorului într-o coadă executabilă secvențial, oferind suport pentru anularea ultimei comenzi (`Undo`).
-* **State (`LaserState`, `LaserOnState`, `LaserOffState`, `PlayerState`, `GameScreen`):** Gestionează tranzițiile de stare ale laserelor (`ON` periculos / `OFF` inofensiv), ale jucătorului (`GROUNDED`, `IN_AIR`, `DEAD`) și ale ecranelor aplicației (`MENU`, `LEVEL_SELECT`, `PLAYING`).
+* **State (`LaserState`, `LaserOnState`, `LaserOffState`):** Gestionează tranzițiile de stare ale laserelor (`ON` periculos / `OFF` inofensiv). Stările jucătorului (`PlayerState`) și ale ecranelor (`GameScreen`) sunt modelate prin enumerări simple.
 * **Observer (`GameSubject`, `GameEvent`, `GameObserver`, `LevelManager`):** Decuplează notificarea evenimentelor critice (`PLAYER_DIED`, `LEVEL_COMPLETED`, `OUT_OF_ACTIONS`) prin mecanismul de abonare (`attach`, `detach`, `notifyObservers`) implementat de `GamePanel`.
 
 ## Structura Proiectului
