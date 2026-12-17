@@ -11,7 +11,7 @@ public class JumpCommand implements ActionCommand {
         prevX = player.getX();
         prevY = player.getY();
         player.setState(Player.PlayerState.IN_AIR);
-        player.move(0, -2); // Прыжок на 2 клетки вверх
+        player.move(0, -2);
     }
 
     @Override

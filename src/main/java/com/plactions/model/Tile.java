@@ -24,7 +24,7 @@ public abstract class Tile implements LevelComponent {
 
     @Override
     public void update() {
-        // По умолчанию тайл статичен
+
     }
 
     @Override

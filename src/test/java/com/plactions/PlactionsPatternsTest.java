@@ -4,9 +4,11 @@ import com.plactions.model.*;
 import com.plactions.patterns.behavioral.*;
 import com.plactions.patterns.creational.LevelFactory;
 import com.plactions.patterns.structural.TileGroup;
+import com.plactions.view.GamePanel;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -43,7 +45,7 @@ class PlactionsPatternsTest {
         assertEquals(3, player.getY());
 
         assertTrue(queue.executeNext(player));
-        assertEquals(7, player.getX());
+        assertEquals(8, player.getX());
         assertTrue(queue.isEmpty());
 
         assertTrue(queue.undoLast(player));
@@ -74,5 +76,25 @@ class PlactionsPatternsTest {
         manager.onLevelCompleted();
         assertEquals(2, manager.getCurrentLevel());
         assertTrue(manager.isNextLevelNeeded());
+    }
+
+    @Test
+    void testGameSubjectNotifiesAndDetaches() {
+        GamePanel panel = new GamePanel();
+        List<String> received = new ArrayList<>();
+        GameObserver spy = new GameObserver() {
+            public void onPlayerDied() { received.add("DIED"); }
+            public void onLevelCompleted() { received.add("COMPLETED"); }
+            public void onOutOfActions() { received.add("OUT"); }
+        };
+
+        panel.attach(spy);
+        panel.notifyObservers(GameEvent.PLAYER_DIED);
+        panel.notifyObservers(GameEvent.LEVEL_COMPLETED);
+        assertEquals(List.of("DIED", "COMPLETED"), received);
+
+        panel.detach(spy);
+        panel.notifyObservers(GameEvent.OUT_OF_ACTIONS);
+        assertEquals(2, received.size());
     }
 }

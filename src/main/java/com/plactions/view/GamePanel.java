@@ -14,8 +14,10 @@ import java.awt.event.KeyEvent;
 import java.awt.font.FontRenderContext;
 import java.awt.geom.AffineTransform;
 import java.util.List;
+import java.util.ArrayList;
 
-public class GamePanel extends JPanel {
+
+public class GamePanel extends JPanel implements GameSubject {
     private static final int TILE_SIZE = 48;
     private static final int ROWS = 10;
     private static final int COLS = 16;
@@ -30,14 +32,15 @@ public class GamePanel extends JPanel {
 
     private static final int TOTAL_SLOTS = 24;
     private int selectedLevelSlot = 1; // 1..24
-    private int unlockedLevels = 4;    // Сколько уровней открыто по умолчанию (1..3 пройдены/открыты, 4 текущий)
-    private int completedLevels = 0;   // Сколько пройдено в текущей сессии
+    private int unlockedLevels = 4;
+    private int completedLevels = 0;
 
     private TileGroup levelComposite;
     private Tile[][] grid;
     private Player player;
     private final ActionQueue actionQueue = new ActionQueue();
     private final LevelManager levelManager = new LevelManager();
+    private final List<GameObserver> observers = new ArrayList<>();
     private final SoundAdapter soundAdapter = new SoundAdapter();
     private int gravityCounter = 0;
 
@@ -126,6 +129,7 @@ public class GamePanel extends JPanel {
     );
 
     public GamePanel() {
+        attach(levelManager);
         setPreferredSize(new Dimension(COLS * TILE_SIZE, ROWS * TILE_SIZE + 60));
         setBackground(Color.BLACK);
         setFocusable(true);
@@ -273,7 +277,7 @@ public class GamePanel extends JPanel {
                 clampPlayerPosition();
                 checkTileInteractions();
             } else {
-                levelManager.onOutOfActions();
+                notifyObservers(GameEvent.OUT_OF_ACTIONS);
             }
         } else if (keyCode == KeyEvent.VK_Z) {
             actionQueue.undoLast(player);
@@ -307,7 +311,7 @@ public class GamePanel extends JPanel {
         if (currentScreen != GameScreen.PLAYING) return;
 
         levelComposite.update();
-        player.updateSmoothPosition(); // Плавная анимация 60 FPS
+        player.updateSmoothPosition(); // Animație fluidă, 60 FPS
 
         if (player.getState() == Player.PlayerState.DEAD) return;
 
@@ -333,15 +337,36 @@ public class GamePanel extends JPanel {
         }
     }
 
+    @Override
+    public void attach(GameObserver observer) {
+        observers.add(observer);
+    }
+
+    @Override
+    public void detach(GameObserver observer) {
+        observers.remove(observer);
+    }
+
+    @Override
+    public void notifyObservers(GameEvent event) {
+        for (GameObserver observer : observers) {
+            switch (event) {
+                case PLAYER_DIED -> observer.onPlayerDied();
+                case LEVEL_COMPLETED -> observer.onLevelCompleted();
+                case OUT_OF_ACTIONS -> observer.onOutOfActions();
+            }
+        }
+    }
+
     private void checkTileInteractions() {
         Tile currentTile = grid[player.getY()][player.getX()];
         if (currentTile.isDeadly()) {
             player.setState(Player.PlayerState.DEAD);
             soundAdapter.playDeath();
-            levelManager.onPlayerDied();
+            notifyObservers(GameEvent.PLAYER_DIED);
         } else if (currentTile.isExit()) {
             soundAdapter.playWin();
-            levelManager.onLevelCompleted();
+            notifyObservers(GameEvent.LEVEL_COMPLETED);
         }
     }
 
