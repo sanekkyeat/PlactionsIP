@@ -97,4 +97,48 @@ class PlactionsPatternsTest {
         panel.notifyObservers(GameEvent.OUT_OF_ACTIONS);
         assertEquals(2, received.size());
     }
+
+    @Test
+    void testLevelFactoryUnknownSymbolThrows() {
+        assertThrows(IllegalArgumentException.class,
+                () -> LevelFactory.createTile('X', 0, 0));
+    }
+
+    @Test
+    void testActionQueueEmptyReturnsFalse() {
+        ActionQueue queue = new ActionQueue();
+        Player player = new Player(0, 0);
+        assertFalse(queue.executeNext(player));
+        assertFalse(queue.undoLast(player));
+    }
+
+    @Test
+    void testToggleLaserCommandUndo() {
+        TileGroup group = new TileGroup();
+        LaserTile laser = new LaserTile(1, 1);
+        group.add(laser);
+        ToggleLaserCommand command = new ToggleLaserCommand(group);
+        Player player = new Player(0, 0);
+
+        command.execute(player);
+        assertFalse(laser.isDeadly());
+        command.undo(player);
+        assertTrue(laser.isDeadly());
+    }
+
+    @Test
+    void testOutOfActionsDoesNotResetLevel() {
+        LevelManager manager = new LevelManager();
+        manager.onOutOfActions();
+        assertTrue(manager.getStatusMessage().contains("OUT OF ACTIONS"));
+        assertFalse(manager.isLevelResetNeeded());
+    }
+
+    @Test
+    void testDeadPlayerCannotMove() {
+        Player player = new Player(0, 0);
+        player.setState(Player.PlayerState.DEAD);
+        player.move(1, 0);
+        assertEquals(0, player.getX());
+    }
 }
