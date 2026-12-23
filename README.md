@@ -5,10 +5,16 @@ Implementare în Java (Swing) a jocului 2D puzzle-platformer **Plactions**, dezv
 ## Despre Joc
 **Plactions** este un joc de tip puzzle-platformer în care jucătorul are la dispoziție o coadă limitată de acțiuni speciale (`JUMP`, `DASH`, `TOGGLE_LASER`) pentru a depăși obstacole (țepi, lasere dinamice) și a ajunge la portalul de ieșire al fiecărui nivel.
 
+<img width="670" height="500" alt="image" src="https://github.com/user-attachments/assets/816aaf2e-2590-411d-ac97-051c9eb5a4d8" />
+
+
 ### Funcționalități implementate
 * **Meniu principal interactiv:** navigare între opțiuni (`Start`, reglare volum `Sound <0-100>` și `Music <0-100>`).
 * **Selecție de niveluri (Grilă 6×4):** progresie vizuală cu niveluri finalizate (verde), nivel curent disponibil (galben) și niveluri blocate (roșu).
 * **Gameplay fluid la 60 FPS:** interpolare sub-pixel a mișcării personajului, gravitație și sistem complet de `Undo` pentru acțiuni (tasta `Z`).
+
+<img width="660" height="494" alt="image" src="https://github.com/user-attachments/assets/ae5a2251-e85b-4792-84fd-a913950287a0" />
+
 
 ## Șabloane de Proiectare (Design Patterns)
 Arhitectura aplicației respectă separarea responsabilităților prin utilizarea tuturor celor trei categorii de șabloane GoF:
